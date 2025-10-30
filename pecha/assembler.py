@@ -47,7 +47,6 @@ def cropPDFPage(page, startX=0, startY=pechaHeight, endX=14*inch,
     """
     contents = page.get("/Contents").getObject()
     contents.getData()
-    print page.getAllText()
     # Check for landscape orientation
     if int(page.get("/Rotate")) in [90, 270]:
         #import pdb;pdb.set_trace()

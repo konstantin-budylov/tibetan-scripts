@@ -40,7 +40,7 @@ def normalizeVerseBreak(string):
     'CHANG CHUB SEM CHOG RIN PO CHE /  MA KYE PA NAM KYE GUYR CHIG /  '
     """
     string = string.strip()
-    string = re.sub('\s+/\s?', '/', string)
+    string = re.sub(r'\s+/\s?', '/', string)
     string = string.replace('/', ' /  ')
     return string
 

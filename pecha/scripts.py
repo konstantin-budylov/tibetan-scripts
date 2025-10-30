@@ -139,7 +139,7 @@ class TrimAsPechaPDF(object):
         Create the crop marked file
         """
         cropPDFFile(self.inFile, self.outFile, self.opts)
-        print "\nThe PDF pecha '%s' is ready to be read.\n" % self.outFile
+        print("\nThe PDF pecha '%s' is ready to be read.\n" % self.outFile)
 
 
 class UpperTransliteration(object):
@@ -187,11 +187,11 @@ class UpperTransliteration(object):
             with open(self.outputFilename, "w", encoding="utf-8") as fh:
                 fh.write(data)
         if self.opts.debug and badlines:
-            print "\nThe following lines have ambiguous words (marked"
-            print "by question marks):\n"
+            print("\nThe following lines have ambiguous words (marked")
+            print("by question marks):\n")
             for line in badlines:
-                print line
-            print "\n"
+                print(line)
+            print("\n")
 
     def run(self):
         results = self.runPerl()
@@ -251,9 +251,9 @@ class ImposePecha(object):
 
         destPage = writer.addBlankPage(*getScaledDestDim(srcPage))
 
-        print totalHeight
+        print(totalHeight)
         fitScale = getScaledDestDim(srcPage)[const.HEIGHT] / float(totalHeight)
-        print fitScale
+        print(fitScale)
         srcPage.scale(fitScale, fitScale)
         #scale = getScale(srcPage)
         #srcPage.scale(scale, scale)

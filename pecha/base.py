@@ -167,8 +167,9 @@ class Block(object):
             loc = 'top'
         else:
             loc = 'bottom'
+        sheet_num = self.sheet.number if self.sheet is not None else 'None'
         return "<%s: %s | %s | sheet %s | %s | %s>" % (
-            self.__class__.__name__, self.number, loc, self.sheet.number, side,
+            self.__class__.__name__, self.number, loc, sheet_num, side,
             orient)
 
     def setOrientation(self, const):

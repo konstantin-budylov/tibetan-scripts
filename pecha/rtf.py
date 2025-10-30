@@ -1,4 +1,4 @@
-"""
+r"""
 An RTF file has the following syntax:
 <File>:  '{' <header> <document>'}'
 
@@ -28,7 +28,7 @@ class RTFParseError(RTFError):
 
 
 class RTFGrammar(object):
-    """
+    r"""
     # get the grammar
     >>> grammar = RTFGrammar().getGrammar()
 

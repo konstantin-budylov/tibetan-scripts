@@ -31,7 +31,6 @@ def isTextType(data):
 def getAllText(self):
     text = u""
     content = self.getContentStream()
-    import pdb;pdb.set_trace()
     legalOperators = ["Tm", "TJ", "Tf", "Tj", "Td", "TD", "T*", "'", '"']
     for operands, operator in content.operations:
         if operator == "Tj":
