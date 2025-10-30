@@ -1,3 +1,4 @@
 .bzr
 *.py[co]
 *.sw[po]
+/.idea

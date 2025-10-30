@@ -9,17 +9,15 @@ def toUpper(string):
     >>> data = ''' Sang gyè
     ...  chag dü
     ...  chö kyi'''
-    >>> print toUpper(data)
+    >>> print(toUpper(data))
      SANG GYÈ
      CHAG DÜ
      CHÖ KYI
     """
-    # è to È 
-    string = string.replace('\xc3\xa8', '\xc3\x88')
-    # ü to Ü
-    string = string.replace('\xc3\xbc', '\xc3\x9c')
-    # ö to Ö
-    string = string.replace('\xc3\xb6', '\xc3\x96')
+    # Используем Unicode напрямую вместо байтов
+    string = string.replace('è', 'È')
+    string = string.replace('ü', 'Ü')
+    string = string.replace('ö', 'Ö')
     return string.upper()
 
 

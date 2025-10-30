@@ -18,7 +18,7 @@ class Sheet(object):
     >>> p.sheets[0] == s
     True
     >>> for block in p.sheets[0].blocks:
-    ...   print block
+    ...   print(block)
     <Block: 1 | top | sheet 1 | back | upside-down>
 
     >>> len(p.sheets[0].blocks) == 1
@@ -29,7 +29,7 @@ class Sheet(object):
     >>> len(s.blocks) == 4
     True
     >>> for block in s.blocks:
-    ...   print block
+    ...   print(block)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 3 | bottom | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
@@ -44,7 +44,7 @@ class Sheet(object):
     >>> len(p.sheets[0].blocks) == 2
     True
     >>> for block in p.sheets[0].blocks:
-    ...   print block
+    ...   print(block)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
     """
@@ -59,8 +59,27 @@ class Sheet(object):
         self.setupBlocks()
         self.document.cleanupBlocks()
 
-    def __cmp__(self, other):
-        return cmp(self.number, other.number)
+    def __eq__(self, other):
+        if not isinstance(other, Sheet):
+            return NotImplemented
+        return self.number == other.number
+
+    def __lt__(self, other):
+        if not isinstance(other, Sheet):
+            return NotImplemented
+        return self.number < other.number
+
+    def __le__(self, other):
+        return self.number <= other.number
+
+    def __gt__(self, other):
+        return self.number > other.number
+
+    def __ge__(self, other):
+        return self.number >= other.number
+
+    def __ne__(self, other):
+        return self.number != other.number
 
     def __repr__(self):
         return "<%s: sheet %s | %s child blocks>" % (
@@ -154,10 +173,10 @@ class Sheet(object):
         This final form is what was used as the algorithm for determining the
         block number.
         """
-        for side in xrange(2):
+        for side in range(2):
             orientation = side
             sideModifier = abs(side - 1)
-            for location in xrange(2):
+            for location in range(2):
                 signModifier = ((location * - 2) + 1)
                 minMaxModifier = ((location * (self.maxBlocks - 1)) + 1)
                 relativeBlockNum = (
@@ -180,7 +199,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     >>> p.blockCount, p.sheetCount
     (1, 1)
     >>> for b in chain(*[sh.blocks for sh in p.sheets]):
-    ...   print b
+    ...   print(b)
     <Block: 1 | top | sheet 1 | back | upside-down>
 
     # special case with two pecha pages
@@ -189,7 +208,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     >>> p.blockCount, p.sheetCount
     (2, 1)
     >>> for b in chain(*[sh.blocks for sh in p.sheets]):
-    ...   print b
+    ...   print(b)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
 
@@ -198,7 +217,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     >>> p.blockCount, p.sheetCount
     (4, 1)
     >>> for b in chain(*[sh.blocks for sh in p.sheets]):
-    ...   print b
+    ...   print(b)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 3 | bottom | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
@@ -211,7 +230,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     >>> p.blockCount, p.sheetCount
     (6, 2)
     >>> for b in chain(*[sh.blocks for sh in p.sheets]):
-    ...   print b
+    ...   print(b)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
     <Block: 4 | top | sheet 2 | front | rightside-up>
@@ -231,7 +250,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     2
 
     >>> for b in p.getBlockList():
-    ...   print b
+    ...   print(b)
     <Block: 1 | top | sheet 1 | back | upside-down>
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 3 | top | sheet 2 | back | upside-down>
@@ -243,7 +262,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
 
     # now, in block order (top to bottom, front to back)
     >>> for b in chain(*[sh.blocks for sh in p.sheets]):
-    ...   print b
+    ...   print(b)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 7 | bottom | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
@@ -263,7 +282,7 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     >>> len(p.sheets) == p.sheetCount
     True
     >>> for b in chain(*[sh.blocks for sh in p.sheets]):
-    ...   print b
+    ...   print(b)
     <Block: 2 | top | sheet 1 | front | rightside-up>
     <Block: 1 | top | sheet 1 | back | upside-down>
     <Block: 4 | top | sheet 2 | front | rightside-up>
@@ -278,12 +297,10 @@ def pechaFactory(blockCount=0, blocksPerSheet=4):
     <Block: 9 | bottom | sheet 4 | front | rightside-up>
     <Block: 7 | top | sheet 4 | back | upside-down>
     <Block: 10 | bottom | sheet 4 | back | upside-down>
-
-
     >>> len(p.getSheet(1).blocks)
     2
 
-    >>> print p.getSheetByBlock(11)
+    >>> print(p.getSheetByBlock(11))
     <Sheet: sheet 3 | 4 child blocks>
     """
     return Pecha(Sheet, blockCount, blocksPerSheet)
