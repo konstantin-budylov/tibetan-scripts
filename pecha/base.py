@@ -14,7 +14,7 @@ class Pecha(object):
     ...     self.blocks = []
 
     # check page counts
-    >>> for x in xrange(1,14+1):
+    >>> for x in range(1,14+1):
     ...   p = Pecha(FakeLayout, blockCount=x)
     ...   p.blockCount, p.sheetCount
     (1, 1)
@@ -67,7 +67,7 @@ class Pecha(object):
     sheetCount = property(getSheetCount, setSheetCount)
 
     def setupSheets(self):
-        for sheetNum in xrange(1, self.sheetCount + 1):
+        for sheetNum in range(1, self.sheetCount + 1):
             pp = self.LayoutClass(self, sheetNum, self.blocksPerSheet)
             self.sheets.append(pp)
         self.cleanupBlocks()
@@ -132,8 +132,27 @@ class Block(object):
         self.location = location
         self.number = number
 
-    def __cmp__(self, other):
-        return cmp(self.number, other.number)
+    def __eq__(self, other):
+        if not isinstance(other, Block):
+            return NotImplemented
+        return self.number == other.number
+
+    def __lt__(self, other):
+        if not isinstance(other, Block):
+            return NotImplemented
+        return self.number < other.number
+
+    def __le__(self, other):
+        return self.number <= other.number
+
+    def __gt__(self, other):
+        return self.number > other.number
+
+    def __ge__(self, other):
+        return self.number >= other.number
+
+    def __ne__(self, other):
+        return self.number != other.number
 
     def __repr__(self):
         if self.side == const.FRONT:
@@ -148,8 +167,9 @@ class Block(object):
             loc = 'top'
         else:
             loc = 'bottom'
+        sheet_num = self.sheet.number if self.sheet is not None else 'None'
         return "<%s: %s | %s | sheet %s | %s | %s>" % (
-            self.__class__.__name__, self.number, loc, self.sheet.number, side,
+            self.__class__.__name__, self.number, loc, sheet_num, side,
             orient)
 
     def setOrientation(self, const):

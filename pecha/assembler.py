@@ -1,8 +1,11 @@
 from copy import copy
-from StringIO import StringIO
+from io import BytesIO
 
-from pyPdf import PdfFileWriter, PdfFileReader
-from pyPdf.generic import NumberObject
+try:
+    from PyPDF2 import PdfWriter, PdfReader
+except ImportError:
+    from PyPDF2 import PdfFileWriter as PdfWriter, PdfFileReader as PdfReader
+from PyPDF2.generic import NumberObject
 
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib import pagesizes
@@ -44,7 +47,6 @@ def cropPDFPage(page, startX=0, startY=pechaHeight, endX=14*inch,
     """
     contents = page.get("/Contents").getObject()
     contents.getData()
-    print page.getAllText()
     # Check for landscape orientation
     if int(page.get("/Rotate")) in [90, 270]:
         #import pdb;pdb.set_trace()
@@ -118,8 +120,9 @@ def createBlankPDF(filenameOrFH, opts):
 def _prepFiles(inFilename, outFilename):
     """
     """
-    reader = PdfFileReader(file(inFilename, "rb"))
-    writer = PdfFileWriter()
+    with open(inFilename, "rb") as f:
+        reader = PdfReader(f)
+    writer = PdfWriter()
     stream = open(outFilename, "wb")
     return (reader, writer, stream)
 
@@ -130,27 +133,28 @@ def addCropMarks(inFilename, outFilename, opts):
     # setup color and sizes
     opts.shade = [float(opts.shade)] * 3
     opts.paperSize = getattr(pagesizes, opts.paperSize)
-    fileObj, canvas = createMarkedPDF(StringIO(), opts)
-    markPage = PdfFileReader(fileObj).getPage(0)
+    fileObj, canvas = createMarkedPDF(BytesIO(), opts)
+    fileObj.seek(0)
+    markPage = PdfReader(fileObj).pages[0]
     reader, writer, marked = _prepFiles(inFilename, outFilename)
-    for index in xrange(reader.getNumPages()):
-        page = reader.getPage(index)
-        page.mergePage(markPage)
-        writer.addPage(page)
+    for index in range(len(reader.pages)):
+        page = reader.pages[index]
+        page.merge_page(markPage)
+        writer.add_page(page)
     writer.write(marked)
     marked.close()
     fileObj.close()
 
 
 def _doublePages(reader):
-    writer = PdfFileWriter()
-    for index in xrange(reader.getNumPages()):
-        page = reader.getPage(index)
-        writer.addPage(page)
+    writer = PdfWriter()
+    for index in range(len(reader.pages)):
+        page = reader.pages[index]
+        writer.add_page(page)
         # If we don't copy, then the later operations will execute against
         # both, leaving us with all even or all odd pecha pages, depending on
         # which is worked on first (or last?).
-        writer.addPage(copy(page))
+        writer.add_page(copy(page))
     return writer
 
 
@@ -159,7 +163,7 @@ def _cropOddPechaPage(reader, index, opts):
     The following does the top of the pecha page (odd pecha pages)
     """
     params = (
-        reader.getPage(index), 
+        reader.pages[index],
         0, 0,
         float(opts.paperSize[1]), float(opts.paperSize[0])/2)
     return cropPDFPage(*params)
@@ -170,7 +174,7 @@ def _cropEvenPechaPage(reader, index, opts):
     The following does the bottom of the pecha page (even pecha pages)
     """
     params = (
-        reader.getPage(index), 
+        reader.pages[index],
         0, pechaHeight,
         float(opts.paperSize[1]), float(opts.paperSize[0]))
     return cropPDFPage(*params)
@@ -188,19 +192,19 @@ def _crop2PerPage(reader, writer, opts):
     strange-looking, duplicate pages with those readers.
     """
     reader = _doublePages(reader)
-    for index in xrange(reader.getNumPages()):
+    for index in range(len(reader.pages)):
         if index % 2 == 0:
             page = _cropOddPechaPage(reader, index, opts)
         else:
             page = _cropEvenPechaPage(reader, index, opts)
-        writer.insertPage(page, index)
+        writer.insert_page(page, index)
     return writer
 
 
 def _crop1PerPage(reader, writer, opts):
-    for index in xrange(reader.getNumPages()):
+    for index in range(len(reader.pages)):
         page = _cropOddPechaPage(reader, index, opts)
-        writer.addPage(page)
+        writer.add_page(page)
     return writer
 
 
@@ -221,12 +225,12 @@ def cropAndRotateFile(inFilename, outFilename, opts=None):
     """
     """
     reader, writer, stream = _prepFiles(inFilename, outFilename)
-    pf = booklet.pechaFactory(reader.getNumPages())
+    pf = booklet.pechaFactory(len(reader.pages))
     for index, block in enumerate(pf.getBlockList()):
-        page = cropPDFPage(reader.getPage(index))
+        page = cropPDFPage(reader.pages[index])
         if block.orientation == const.UPSIDEDOWN:
-            page.rotateClockwise(180)
-        writer.addPage(page)
+            page.rotate_clockwise(180)
+        writer.add_page(page)
     writer.write(stream)
     stream.close()
 
@@ -235,31 +239,32 @@ def assembleBooklet(inFilename, outFilename, opts):
     """
     """
     opts.paperSize = getattr(pagesizes, opts.paperSize)
-    blank, canvas = createBlankPDF(StringIO(), opts)
+    blank, canvas = createBlankPDF(BytesIO(), opts)
+    blank.seek(0)
     reader, writer, stream = _prepFiles(inFilename, outFilename)
-    pf = booklet.pechaFactory(reader.getNumPages())
+    pf = booklet.pechaFactory(len(reader.pages))
     for sheet in pf.sheets:
         page = side = None
         for block in sheet.blocks:
             if side != block.side:
                 if page != None:
                     # finish up the old page
-                    writer.addPage(page)
+                    writer.add_page(page)
                 # make new PDF page
-                page = PdfFileReader(blank).getPage(0)
+                page = PdfReader(blank).pages[0]
             side = block.side
-            blockPDF = reader.getPage(block.number - 1)
+            blockPDF = reader.pages[block.number - 1]
             # crop the page to pecha size
             params = (
-                reader.getPage(index), 0, pechaHeight,
+                blockPDF, 0, pechaHeight,
                 float(opts.paperSize[1]), float(opts.paperSize[0]))
             blockPDF = cropPDFPage(*params)
             # rotate if need be
-            if block.orientation == UPSIDEDOWN:
-                blockPDF.rotateClockwise(180)
+            if block.orientation == const.UPSIDEDOWN:
+                blockPDF.rotate_clockwise(180)
             # figure out where on the page to put it
             blockPDF = placeBlock(blockPDF, block.location)
-            page.mergePage(blockPDF)
+            page.merge_page(blockPDF)
     writer.write(stream)
     stream.close()
     blank.close()

@@ -1,6 +1,16 @@
-from pyPdf import pdf
-from pyPdf.generic import ByteStringObject, TextStringObject
-from pyPdf.pdf import ContentStream, PageObject
+try:
+    from PyPDF2 import PdfReader, PdfWriter
+    from PyPDF2.generic import ByteStringObject, TextStringObject
+    try:
+        from PyPDF2 import ContentStream
+    except ImportError:
+        from PyPDF2.generic import ContentStream
+    from PyPDF2._page import PageObject
+except ImportError:
+    # Fallback для старых версий PyPDF2
+    from PyPDF2 import PdfFileReader as PdfReader, PdfFileWriter as PdfWriter
+    from PyPDF2.generic import ByteStringObject, TextStringObject, ContentStream
+    from PyPDF2.pdf import PageObject
 
 
 # Let's do some monkey-patching...
@@ -16,14 +26,11 @@ def getContentStream(self):
 PageObject.getContentStream = getContentStream
 
 def isTextType(data):
-    if isinstance(data, unicode):
-        return True
-    return False
+    return isinstance(data, str)
 
 def getAllText(self):
     text = u""
     content = self.getContentStream()
-    import pdb;pdb.set_trace()
     legalOperators = ["Tm", "TJ", "Tf", "Tj", "Td", "TD", "T*", "'", '"']
     for operands, operator in content.operations:
         if operator == "Tj":
@@ -49,4 +56,3 @@ def getAllText(self):
     return text
 PageObject.getAllText = getAllText
 
-pdf.PageObject = PageObject

@@ -1,4 +1,4 @@
-"""
+r"""
 An RTF file has the following syntax:
 <File>:  '{' <header> <document>'}'
 
@@ -28,7 +28,7 @@ class RTFParseError(RTFError):
 
 
 class RTFGrammar(object):
-    """
+    r"""
     # get the grammar
     >>> grammar = RTFGrammar().getGrammar()
 
@@ -257,10 +257,11 @@ class RTFFile(object):
         fh.close()
         # pass the string data into the parser
         try:
-            parsed = RFTParser.parse(data)
-        except ParseException, e:
+            parser = RTFParser()
+            parsed = parser.parse(data)
+        except ParseException as e:
             msg = "could not parse '%s'[...] : %s"
-            raise RTFParseError(msg % (rtfstring[:30], e))
+            raise RTFParseError(msg % (data[:30], e))
         self.parsed = protocol.validate(parsed)
 
     def setFonts(self, fontData):

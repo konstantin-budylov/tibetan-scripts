@@ -3,7 +3,10 @@ from optparse import OptionParser
 from subprocess import Popen, PIPE
 import sys
 
-from pyPdf import PdfFileWriter, PdfFileReader
+try:
+    from PyPDF2 import PdfWriter, PdfReader
+except ImportError:
+    from PyPDF2 import PdfFileWriter as PdfWriter, PdfFileReader as PdfReader
 
 from pecha import const
 from pecha.assembler import addCropMarks, assembleBooklet, cropPDFFile
@@ -82,29 +85,30 @@ class InterLeave(object):
                    'even-numbered pages.')
             parser.error(msg)
         self.oddFile, self.evenFile = args
-        prefix = evenFile.split('_even.pdf')[0]
+        prefix = self.evenFile.split('_even.pdf')[0]
         self.outName = '%s.pdf' % prefix
 
     def run(self):
-        odds = PdfFileReader(file(self.oddFile, "rb"))
-        evens = PdfFileReader(file(self.evenFile, "rb"))
-        output = PdfFileWriter()
-        largest = [odds.getNumPages(), evens.getNumPages()]
-        largest.sort()
-        for index in xrange(largest[-1]):
-            output.addPage(odds.getPage(index))
-            print "Merged page %s (pecha pages %s and %s)." % (
-                index*2+1, (index+1)*2-1, (index+1)*2+1)
-            try:
-                output.addPage(evens.getPage(index))
-                print "Merged page %s (pecha pages %s and %s)." % (
-                    index*2+2, (index+3)*2-2, (index+3)*2)
-            except IndexError:
-                # no even page corresponding to the odd page; we're done
-                pass
-        merged = file(outName, "wb")
-        output.write(merged)
-        merged.close()
+        with open(self.oddFile, "rb") as f:
+            odds = PdfReader(f)
+            with open(self.evenFile, "rb") as g:
+                evens = PdfReader(g)
+                output = PdfWriter()
+                largest = [len(odds.pages), len(evens.pages)]
+                largest.sort()
+                for index in range(largest[-1]):
+                    output.add_page(odds.pages[index])
+                    print("Merged page %s (pecha pages %s and %s)." % (
+                        index*2+1, (index+1)*2-1, (index+1)*2+1))
+                    try:
+                        output.add_page(evens.pages[index])
+                        print("Merged page %s (pecha pages %s and %s)." % (
+                            index*2+2, (index+3)*2-2, (index+3)*2))
+                    except IndexError:
+                        # no even page corresponding to the odd page; we're done
+                        pass
+                with open(self.outName, "wb") as merged:
+                    output.write(merged)
 
 
 class TrimAsPechaPDF(object):
@@ -135,7 +139,7 @@ class TrimAsPechaPDF(object):
         Create the crop marked file
         """
         cropPDFFile(self.inFile, self.outFile, self.opts)
-        print "\nThe PDF pecha '%s' is ready to be read.\n" % self.outFile
+        print("\nThe PDF pecha '%s' is ready to be read.\n" % self.outFile)
 
 
 class UpperTransliteration(object):
@@ -178,17 +182,16 @@ class UpperTransliteration(object):
             if self.outputFilename and not self.opts.debug:
                 data += line + "\n"
             else:
-                print line
-            if data:
-                fh = open(self.outputFilename, "w+")
-                fh.write(data.encode("utf-8"))
-                fh.close()
+                print(line)
+        if data:
+            with open(self.outputFilename, "w", encoding="utf-8") as fh:
+                fh.write(data)
         if self.opts.debug and badlines:
-            print "\nThe following lines have ambiguous words (marked"
-            print "by question marks):\n"
+            print("\nThe following lines have ambiguous words (marked")
+            print("by question marks):\n")
             for line in badlines:
-                print line
-            print "\n"
+                print(line)
+            print("\n")
 
     def run(self):
         results = self.runPerl()
@@ -248,9 +251,9 @@ class ImposePecha(object):
 
         destPage = writer.addBlankPage(*getScaledDestDim(srcPage))
 
-        print totalHeight
+        print(totalHeight)
         fitScale = getScaledDestDim(srcPage)[const.HEIGHT] / float(totalHeight)
-        print fitScale
+        print(fitScale)
         srcPage.scale(fitScale, fitScale)
         #scale = getScale(srcPage)
         #srcPage.scale(scale, scale)

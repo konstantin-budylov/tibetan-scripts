@@ -1,3 +1,9 @@
 .bzr
 *.py[co]
 *.sw[po]
+/.idea
+/.vscode
+/build
+/tibetan_scripts.egg-info
+/.coverage
+/.venv
